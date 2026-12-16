@@ -6,7 +6,9 @@
     <meta name="description" content="Sentinel IT Solutions provides professional IT management and cybersecurity services.">
     <title>Sentinel IT Solutions | IT & Cybersecurity</title>
     <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/authentication.css">
     <script src="js/main.js" defer></script>
+    <script src="js/authentication.js" defer></script>
 </head>
 <body>
     <!-- Navigation -->
@@ -15,7 +17,17 @@
             <a href="index.html" class="logo">
                 SENTINEL<span>IT</span>
             </a>
-            <ul class="nav-links">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="navLinks"
+            >
+                ☰
+            </button>
+            <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
                 <li class="dropdown">
                     <a href="services.html">Services</a>
@@ -42,7 +54,77 @@
     </header>
     <!-- Main Content -->
     <main>
-        <h1>Login</h1>
+        <section class="auth-section">
+            <div class="auth-container">
+                <div class="auth-heading">
+                    <p class="eyebrow">CUSTOMER PORTAL</p>
+                    <h1>Welcome Back</h1>
+                    <p>
+                        Sign in to access your Sentinel IT Solutions account.
+                    </p>
+                </div>
+                <form id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label for="loginUsername">
+                            Username or Email
+                        </label>
+                        <input
+                            type="text"
+                            id="loginUsername"
+                            name="username"
+                            placeholder="Enter your username or email"
+                            maxlength="255"
+                            autocomplete="username"
+                            required
+                        >
+                        <small class="error-message"
+                               id="loginUsernameError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            Password
+                        </label>
+                        <div class="password-wrapper">
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-password-target="loginPassword"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+                        <small class="error-message"
+                               id="loginPasswordError"></small>
+                    </div>
+                    <button type="submit" class="btn-primary auth-submit">
+                        Sign In
+                    </button>
+                    <p id="loginFeedback"
+                       class="auth-feedback"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+                </form>
+                <div class="auth-footer">
+                    <p>
+                        Don't have an account?
+                        <a href="register.html">
+                            Create an account
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </section>
     </main>
     <!-- Footer -->
     <footer>

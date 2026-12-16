@@ -1,0 +1,127 @@
+/* ==========================
+   CONTACT SECTION
+========================== */
+
+.contact-section {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 60px;
+    padding: var(--spacing-section) 8%;
+    background-color: var(--primary-color);
+    align-items: start;
+}
+
+
+/* ==========================
+   CONTACT INFORMATION
+========================== */
+
+.contact-info h2 {
+    font-size: var(--font-xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.contact-info > p:not(.eyebrow) {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-lg);
+}
+
+.contact-detail {
+    border-left: 3px solid var(--accent-color);
+    padding-left: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.contact-detail h3 {
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.contact-detail p {
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
+}
+
+
+/* ==========================
+   CONTACT FORM
+========================== */
+
+.contact-form-container {
+    background-color: var(--secondary-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: 35px;
+}
+
+.contact-form-container h2 {
+    font-size: var(--font-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-weight: bold;
+    font-size: var(--font-sm);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary-color);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-family: var(--font-primary);
+    font-size: var(--font-md);
+    outline: none;
+    transition: border-color var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--accent-color);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-muted);
+}
+
+
+/* ==========================
+   FORM VALIDATION
+========================== */
+
+.error-message {
+    display: block;
+    color: #FF6B6B;
+    font-size: var(--font-sm);
+    margin-top: 5px;
+    min-height: 20px;
+}
+
+.form-group input[aria-invalid="true"],
+.form-group select[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] {
+    border-color: #FF6B6B;
+}
+
+#formFeedback {
+    margin-top: var(--spacing-md);
+    font-size: var(--font-sm);
+    color: var(--accent-color);
+}
+

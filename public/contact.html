@@ -6,6 +6,7 @@
     <meta name="description" content="Sentinel IT Solutions provides professional IT management and cybersecurity services.">
     <title>Sentinel IT Solutions | IT & Cybersecurity</title>
     <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/contact.css">
     <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -15,7 +16,17 @@
             <a href="index.html" class="logo">
                 SENTINEL<span>IT</span>
             </a>
-            <ul class="nav-links">
+            <button
+                class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="navLinks"
+            >
+                ☰
+            </button>
+            <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
                 <li class="dropdown">
                     <a href="services.html">Services</a>
@@ -42,7 +53,123 @@
     </header>
     <!-- Main Content -->
     <main>
-        <h1>Contact Us</h1>
+        <!-- Page Header -->
+        <section class="page-header">
+            <p class="eyebrow">GET IN TOUCH</p>
+            <h1>Contact Sentinel IT Solutions</h1>
+            <p>
+                Have questions about our services?
+                We'd love to hear from you.
+            </p>
+        </section>
+        <!-- Contact Section -->
+        <section class="contact-section">
+            <!-- Contact Information -->
+            <div class="contact-info">
+                <p class="eyebrow">LET'S TALK</p>
+                <h2>How Can We Help?</h2>
+                <p>
+                    Whether you're looking for IT support,
+                    cybersecurity services, or help protecting
+                    your business, our team is ready to assist.
+                </p>
+                <div class="contact-detail">
+                    <h3>IT Services</h3>
+                    <p>Professional technology and infrastructure support.</p>
+                </div>
+                <div class="contact-detail">
+                    <h3>Cybersecurity</h3>
+                    <p>Security assessments and risk management solutions.</p>
+                </div>
+                <div class="contact-detail">
+                    <h3>General Inquiries</h3>
+                    <p>Send us a message using the contact form.</p>
+                </div>
+            </div>
+            <!-- Contact Form -->
+            <div class="contact-form-container">
+                <h2>Send Us a Message</h2>
+                <form id="contactForm" novalidate>
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="John Smith"
+                            maxlength="100"
+                            autocomplete="name"
+                            required
+                        >
+                        <small class="error-message" id="nameError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="john@example.com"
+                            maxlength="254"
+                            autocomplete="email"
+                            required
+                        >
+                        <small class="error-message" id="emailError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="company">Company Name (Optional)</label>
+                        <input
+                            type="text"
+                            id="company"
+                            name="company"
+                            placeholder="Your Company"
+                            maxlength="150"
+                            autocomplete="organization"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject" required>
+                            <option value="">Select a subject</option>
+                            <option value="IT Support">IT Support</option>
+                            <option value="Penetration Testing">
+                                Penetration Testing
+                            </option>
+                            <option value="Security Auditing">
+                                Security Auditing
+                            </option>
+                            <option value="Cloud Security">
+                                Cloud Security
+                            </option>
+                            <option value="CMMC Compliance">
+                                CMMC Compliance
+                            </option>
+                            <option value="General Inquiry">
+                                General Inquiry
+                            </option>
+                        </select>
+                        <small class="error-message" id="subjectError"></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea
+                            id="message"
+                            name="message"
+                            rows="6"
+                            placeholder="How can we help you?"
+                            minlength="10"
+                            maxlength="2000"
+                            required
+                        ></textarea>
+                        <small class="error-message" id="messageError"></small>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        Submit Message
+                    </button>
+                    <p id="formFeedback" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
     </main>
     <!-- Footer -->
     <footer>

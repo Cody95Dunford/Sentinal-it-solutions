@@ -70,6 +70,27 @@ a {
 
 
 /* ==========================
+   MOBILE NAVIGATION BUTTON
+========================== */
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 26px;
+    padding: 5px 12px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+.menu-toggle:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+
+/* ==========================
    NAVIGATION
 ========================== */
 
@@ -274,71 +295,6 @@ a {
 }
 
 /* ==========================
-   PAGE HEADER
-========================== */
-
-.page-header {
-    text-align: center;
-    padding: var(--spacing-section) 8%;
-    background-color: var(--primary-color);
-}
-
-.page-header h1 {
-    font-size: var(--font-xl);
-    margin-bottom: var(--spacing-sm);
-}
-
-.page-header p:last-child {
-    color: var(--text-secondary);
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-
-/* ==========================
-   SERVICE DETAILS
-========================== */
-
-.service-detail {
-    padding: var(--spacing-section) 12%;
-    background-color: var(--primary-color);
-    scroll-margin-top: 20px;
-}
-
-.service-detail.alternate {
-    background-color: var(--secondary-color);
-}
-
-.service-detail-content {
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.service-detail h2 {
-    font-size: var(--font-xl);
-    margin-bottom: var(--spacing-md);
-}
-
-.service-detail p:not(.eyebrow) {
-    color: var(--text-secondary);
-    margin-bottom: var(--spacing-md);
-}
-
-.service-detail ul {
-    margin-left: 25px;
-    color: var(--text-secondary);
-}
-
-.service-detail li {
-    margin-bottom: var(--spacing-xs);
-}
-
-.service-detail li::marker {
-    color: var(--accent-color);
-}
-
-
-/* ==========================
    CALL TO ACTION
 ========================== */
 
@@ -371,21 +327,50 @@ footer {
 }
 
 
+
 /* ==========================
-   RESPONSIVE DESIGN
+   MOBILE NAVIGATION
 ========================== */
 
 @media (max-width: 768px) {
 
     .navbar {
-        flex-direction: column;
-        gap: var(--spacing-md);
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .menu-toggle {
+        display: block;
     }
 
     .nav-links {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--spacing-sm);
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding-top: var(--spacing-md);
+    }
+
+    .nav-links.is-open {
+        display: flex;
+    }
+
+    .nav-links li {
+        width: 100%;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 12px;
+    }
+
+    .dropdown-content {
+        position: static;
+        width: 100%;
+        box-shadow: none;
     }
 
     .hero {
@@ -401,4 +386,37 @@ footer {
         flex-direction: column;
         align-items: flex-start;
     }
+
+    .mission-section,
+    .values-container {
+        grid-template-columns: 1fr;
+    }
+
+    .team-container {
+        grid-template-columns: 1fr;
+    }
+
+    .about-overview {
+        padding: 60px 8%;
+    }
+
+    .contact-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 60px 6%;
+    }
+
+    .contact-form-container {
+        padding: 25px;
+    }
+
+    .auth-section {
+        padding: 50px 6%;
+    }
+
+    .auth-container {
+        padding: 25px;
+    }
 }
+
+
