@@ -1,5 +1,52 @@
 
 /* ==========================
+   ROOT VARIABLES
+========================== */
+:root {
+
+    /* PRIMARY COLORS */
+    --primary-color: #0B1628;
+    --secondary-color: #14243B;
+    --accent-color: #2583E8;
+    --accent-hover: #1765BB;
+
+    /* TEXT COLORS */
+    --text-primary: #FFFFFF;
+    --text-secondary: #AAB7C8;
+    --text-muted: #7F91A8;
+
+    /* BORDER COLORS */
+    --border-color: #263A55;
+    --border-accent: var(--accent-color);
+
+    /* TYPOGRAPHY */
+    --font-primary: Arial, sans-serif;
+    --font-heading: Arial, sans-serif;
+
+    /* FONT SIZES */
+    --font-xs: 13px;
+    --font-sm: 14px;
+    --font-md: 16px;
+    --font-lg: 24px;
+    --font-xl: 36px;
+    --font-hero: clamp(38px, 5vw, 58px);
+
+    /* SPACING */
+    --spacing-xs: 8px;
+    --spacing-sm: 15px;
+    --spacing-md: 20px;
+    --spacing-lg: 30px;
+    --spacing-xl: 45px;
+    --spacing-section: 80px;
+
+    /* BORDERS & EFFECTS */
+    --border-radius: 5px;
+    --border-radius-lg: 8px;
+    --transition: 0.3s ease;
+}
+
+
+/* ==========================
    GLOBAL STYLES
 ========================== */
 
@@ -10,9 +57,9 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #0B1628;
-    color: #FFFFFF;
+    font-family: var(--font-primary);
+    background-color: var(--primary-color);
+    color: var(--text-primary);
     line-height: 1.6;
 }
 
@@ -30,40 +77,41 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 8%;
-    background-color: #14243B;
+    padding: var(--spacing-md) 8%;
+    background-color: var(--secondary-color);
 }
 
 .logo {
-    font-size: 24px;
+    font-family: var(--font-heading);
+    font-size: var(--font-lg);
     font-weight: bold;
     letter-spacing: 1px;
 }
 
 .logo span {
-    color: #2583E8;
+    color: var(--accent-color);
 }
 
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 30px;
+    gap: var(--spacing-lg);
     list-style: none;
 }
 
 .nav-links a {
-    color: #AAB7C8;
-    transition: color 0.3s;
+    color: var(--text-secondary);
+    transition: color var(--transition);
 }
 
 .nav-links a:hover {
-    color: #2583E8;
+    color: var(--accent-color);
 }
 
 .login-btn {
-    border: 1px solid #2583E8;
-    padding: 8px 18px;
-    border-radius: 5px;
+    border: 1px solid var(--border-accent);
+    padding: var(--spacing-xs) 18px;
+    border-radius: var(--border-radius);
 }
 
 
@@ -81,15 +129,15 @@ a {
     top: 100%;
     left: 0;
     min-width: 200px;
-    background-color: #14243B;
-    border-radius: 5px;
+    background-color: var(--secondary-color);
+    border-radius: var(--border-radius);
     padding: 10px 0;
     z-index: 10;
 }
 
 .dropdown-content a {
     display: block;
-    padding: 10px 15px;
+    padding: 10px var(--spacing-sm);
 }
 
 .dropdown:hover .dropdown-content,
@@ -106,7 +154,7 @@ a {
     min-height: 550px;
     display: flex;
     align-items: center;
-    padding: 80px 8%;
+    padding: var(--spacing-section) 8%;
 }
 
 .hero-content {
@@ -114,33 +162,34 @@ a {
 }
 
 .eyebrow {
-    color: #2583E8;
+    color: var(--accent-color);
     font-weight: bold;
     letter-spacing: 2px;
-    font-size: 13px;
-    margin-bottom: 15px;
+    font-size: var(--font-xs);
+    margin-bottom: var(--spacing-sm);
 }
 
 .hero h1 {
-    font-size: clamp(38px, 5vw, 58px);
+    font-family: var(--font-heading);
+    font-size: var(--font-hero);
     line-height: 1.2;
-    margin-bottom: 20px;
+    margin-bottom: var(--spacing-md);
 }
 
 .hero h1 span {
-    color: #2583E8;
+    color: var(--accent-color);
     display: block;
 }
 
 .hero-description {
-    color: #AAB7C8;
+    color: var(--text-secondary);
     max-width: 600px;
-    margin-bottom: 30px;
+    margin-bottom: var(--spacing-lg);
 }
 
 .hero-buttons {
     display: flex;
-    gap: 15px;
+    gap: var(--spacing-sm);
     flex-wrap: wrap;
 }
 
@@ -148,27 +197,27 @@ a {
 .btn-secondary {
     display: inline-block;
     padding: 12px 22px;
-    border-radius: 5px;
+    border-radius: var(--border-radius);
     font-weight: bold;
-    transition: 0.3s;
+    transition: all var(--transition);
 }
 
 .btn-primary {
-    background-color: #2583E8;
-    color: white;
+    background-color: var(--accent-color);
+    color: var(--text-primary);
 }
 
 .btn-primary:hover {
-    background-color: #1765BB;
+    background-color: var(--accent-hover);
 }
 
 .btn-secondary {
-    border: 1px solid #2583E8;
-    color: white;
+    border: 1px solid var(--accent-color);
+    color: var(--text-primary);
 }
 
 .btn-secondary:hover {
-    background-color: #14243B;
+    background-color: var(--secondary-color);
 }
 
 
@@ -177,22 +226,22 @@ a {
 ========================== */
 
 .services {
-    background-color: #14243B;
-    padding: 80px 8%;
+    background-color: var(--secondary-color);
+    padding: var(--spacing-section) 8%;
 }
 
 .section-heading {
     text-align: center;
-    margin-bottom: 45px;
+    margin-bottom: var(--spacing-xl);
 }
 
 .section-heading h2 {
-    font-size: 36px;
+    font-size: var(--font-xl);
     margin-bottom: 10px;
 }
 
 .section-heading p:last-child {
-    color: #AAB7C8;
+    color: var(--text-secondary);
 }
 
 .service-container {
@@ -202,25 +251,90 @@ a {
 }
 
 .service-card {
-    background-color: #0B1628;
-    border: 1px solid #263A55;
-    border-radius: 8px;
-    padding: 30px;
-    transition: transform 0.3s, border-color 0.3s;
+    background-color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    transition: transform var(--transition),
+                border-color var(--transition);
 }
 
 .service-card:hover {
     transform: translateY(-5px);
-    border-color: #2583E8;
+    border-color: var(--accent-color);
 }
 
 .service-card h3 {
-    color: #2583E8;
+    color: var(--accent-color);
     margin-bottom: 12px;
 }
 
 .service-card p {
-    color: #AAB7C8;
+    color: var(--text-secondary);
+}
+
+/* ==========================
+   PAGE HEADER
+========================== */
+
+.page-header {
+    text-align: center;
+    padding: var(--spacing-section) 8%;
+    background-color: var(--primary-color);
+}
+
+.page-header h1 {
+    font-size: var(--font-xl);
+    margin-bottom: var(--spacing-sm);
+}
+
+.page-header p:last-child {
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+
+/* ==========================
+   SERVICE DETAILS
+========================== */
+
+.service-detail {
+    padding: var(--spacing-section) 12%;
+    background-color: var(--primary-color);
+    scroll-margin-top: 20px;
+}
+
+.service-detail.alternate {
+    background-color: var(--secondary-color);
+}
+
+.service-detail-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.service-detail h2 {
+    font-size: var(--font-xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.service-detail p:not(.eyebrow) {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+.service-detail ul {
+    margin-left: 25px;
+    color: var(--text-secondary);
+}
+
+.service-detail li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.service-detail li::marker {
+    color: var(--accent-color);
 }
 
 
@@ -230,16 +344,16 @@ a {
 
 .cta {
     text-align: center;
-    padding: 80px 20px;
+    padding: var(--spacing-section) 20px;
 }
 
 .cta h2 {
     font-size: 32px;
-    margin-bottom: 15px;
+    margin-bottom: var(--spacing-sm);
 }
 
 .cta p {
-    color: #AAB7C8;
+    color: var(--text-secondary);
     margin-bottom: 25px;
 }
 
@@ -249,11 +363,11 @@ a {
 ========================== */
 
 footer {
-    background-color: #14243B;
+    background-color: var(--secondary-color);
     text-align: center;
     padding: 25px;
-    color: #AAB7C8;
-    font-size: 14px;
+    color: var(--text-secondary);
+    font-size: var(--font-sm);
 }
 
 
@@ -265,13 +379,13 @@ footer {
 
     .navbar {
         flex-direction: column;
-        gap: 20px;
+        gap: var(--spacing-md);
     }
 
     .nav-links {
         flex-wrap: wrap;
         justify-content: center;
-        gap: 15px;
+        gap: var(--spacing-sm);
     }
 
     .hero {
