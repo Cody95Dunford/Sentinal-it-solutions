@@ -185,3 +185,14 @@ input[type="password"] {
    AUTH RESPONSIVENESS
 ========================== */
 
+@media (max-width: 768px) {
+
+    .auth-section {
+        padding: 50px 6%;
+    }
+
+    .auth-container {
+        padding: 25px;
+    }
+
+}

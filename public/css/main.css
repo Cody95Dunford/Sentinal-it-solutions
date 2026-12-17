@@ -45,6 +45,22 @@
     --transition: 0.3s ease;
 }
 
+/* ==========================
+   LIGHT THEME
+========================== */
+
+[data-theme="light"] {
+    --primary-color: #F4F7FB;
+    --secondary-color: #FFFFFF;
+    --accent-color: #2583E8;
+    --accent-hover: #1765BB;
+
+    --text-primary: #17243A;
+    --text-secondary: #52647A;
+    --text-muted: #718096;
+
+    --border-color: #D8E1EC;
+}
 
 /* ==========================
    GLOBAL STYLES
@@ -133,6 +149,27 @@ a {
     border: 1px solid var(--border-accent);
     padding: var(--spacing-xs) 18px;
     border-radius: var(--border-radius);
+}
+
+/* ==========================
+   THEME TOGGLE BUTTON
+========================== */
+
+.theme-toggle {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 14px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    transition: var(--transition);
+}
+
+.theme-toggle:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #FFFFFF;
 }
 
 
@@ -385,37 +422,6 @@ footer {
     .hero-buttons {
         flex-direction: column;
         align-items: flex-start;
-    }
-
-    .mission-section,
-    .values-container {
-        grid-template-columns: 1fr;
-    }
-
-    .team-container {
-        grid-template-columns: 1fr;
-    }
-
-    .about-overview {
-        padding: 60px 8%;
-    }
-
-    .contact-section {
-        grid-template-columns: 1fr;
-        gap: 40px;
-        padding: 60px 6%;
-    }
-
-    .contact-form-container {
-        padding: 25px;
-    }
-
-    .auth-section {
-        padding: 50px 6%;
-    }
-
-    .auth-container {
-        padding: 25px;
     }
 }
 

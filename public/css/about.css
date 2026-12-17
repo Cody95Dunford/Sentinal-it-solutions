@@ -149,3 +149,25 @@
     color: var(--text-secondary);
     font-size: var(--font-sm);
 }
+
+
+/* ==========================
+   ABOUT PAGE RESPONSIVENESS
+========================== */
+
+@media (max-width: 768px) {
+
+    .mission-section,
+    .values-container {
+        grid-template-columns: 1fr;
+    }
+
+    .team-container {
+        grid-template-columns: 1fr;
+    }
+
+    .about-overview {
+        padding: 60px 8%;
+    }
+
+}

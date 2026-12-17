@@ -125,3 +125,21 @@
     color: var(--accent-color);
 }
 
+
+/* ==========================
+   CONTACT RESPONSIVENESS
+========================== */
+
+@media (max-width: 768px) {
+
+    .contact-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 60px 6%;
+    }
+
+    .contact-form-container {
+        padding: 25px;
+    }
+
+}
