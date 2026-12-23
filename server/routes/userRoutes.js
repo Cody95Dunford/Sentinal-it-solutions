@@ -1,0 +1,274 @@
+
+"use strict";
+
+const express = require("express");
+const argon2 = require("argon2");
+const { sql, connectToDatabase } = require("../config/database");
+
+const router = express.Router();
+
+// POST /api/users/register
+router.post("/register", async (req, res) => {
+    try {
+        // Extract submitted information
+        const { username, email, password } = req.body;
+
+        // Validate required fields
+        if (
+            typeof username !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "All fields are required."
+            });
+        }
+
+        // Normalize username and email
+        const cleanUsername = username.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        // Validate username
+        if (!/^[a-zA-Z0-9_]{3,50}$/.test(cleanUsername)) {
+            return res.status(400).json({
+                status: "error",
+                message: "Username must be 3-50 characters and contain only letters, numbers, and underscores."
+            });
+        }
+
+        // Validate email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (
+            cleanEmail.length > 255 ||
+            !emailRegex.test(cleanEmail)
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Please provide a valid email address."
+            });
+        }
+
+        // Validate password
+        const passwordValid =
+            password.length >= 12 &&
+            password.length <= 128 &&
+            /[A-Z]/.test(password) &&
+            /[a-z]/.test(password) &&
+            /[0-9]/.test(password) &&
+            /[^A-Za-z0-9]/.test(password);
+
+        if (!passwordValid) {
+            return res.status(400).json({
+                status: "error",
+                message: "Password must be 12-128 characters and include uppercase, lowercase, number, and special characters."
+            });
+        }
+
+        // Hash password using Argon2id
+        const passwordHash = await argon2.hash(password, {
+            type: argon2.argon2id
+        });
+
+        // Connect to SQL Server
+        const pool = await connectToDatabase();
+
+        // Insert user using parameterized SQL
+        const result = await pool.request()
+            .input("username", sql.NVarChar(50), cleanUsername)
+            .input("email", sql.NVarChar(255), cleanEmail)
+            .input("passwordHash", sql.NVarChar(255), passwordHash)
+            .query(`
+                INSERT INTO Users (Username, Email, PasswordHash)
+                OUTPUT INSERTED.UserId
+                VALUES (@username, @email, @passwordHash);
+            `);
+
+        // Return successful response
+        return res.status(201).json({
+            status: "success",
+            message: "Account created successfully.",
+            userId: result.recordset[0].UserId
+        });
+
+    } catch (error) {
+        // Handle duplicate username or email
+        const errorNumber =
+            error.number || error.originalError?.info?.number;
+
+        if (errorNumber === 2601 || errorNumber === 2627) {
+            return res.status(409).json({
+                status: "error",
+                message: "Username or email address is already registered."
+            });
+        }
+
+        console.error("Registration error:", error.message);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Unable to create account. Please try again."
+        });
+    }
+});
+
+
+// POST /api/users/login
+router.post("/login", async (req, res) => {
+    try {
+        const { identifier, password } = req.body;
+
+        // Validate incoming data types
+        if (
+            typeof identifier !== "string" ||
+            typeof password !== "string"
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Username/email and password are required."
+            });
+        }
+
+        const cleanIdentifier = identifier.trim();
+
+        if (
+            cleanIdentifier.length === 0 ||
+            cleanIdentifier.length > 255 ||
+            password.length === 0 ||
+            password.length > 128
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Username/email and password are required."
+            });
+        }
+
+        // Get the shared database connection pool
+        const pool = await connectToDatabase();
+
+        // Find the account by username or email
+        const result = await pool.request()
+            .input(
+                "username",
+                sql.NVarChar(255),
+                cleanIdentifier
+            )
+            .input(
+                "email",
+                sql.NVarChar(255),
+                cleanIdentifier.toLowerCase()
+            )
+            .query(`
+                SELECT
+                    UserId,
+                    Username,
+                    Email,
+                    PasswordHash,
+                    IsActive
+                FROM Users
+                WHERE Username = @username
+                   OR Email = @email;
+            `);
+
+        const user = result.recordset[0];
+
+        // Use the same response for unknown users and wrong passwords
+        if (!user || !user.IsActive) {
+            return res.status(401).json({
+                status: "error",
+                message: "Invalid username/email or password."
+            });
+        }
+
+        // Verify the submitted password against the stored hash
+        const passwordMatches = await argon2.verify(
+            user.PasswordHash,
+            password
+        );
+
+        if (!passwordMatches) {
+            return res.status(401).json({
+                status: "error",
+                message: "Invalid username/email or password."
+            });
+        }
+
+        // Regenerate the session ID after successful authentication
+        req.session.regenerate((error) => {
+
+            if (error) {
+                console.error("Session regeneration error:", error.message);
+
+                return res.status(500).json({
+                    status: "error",
+                    message: "Unable to complete login."
+                });
+            }
+
+            // Store authenticated user information in the session
+            req.session.user = {
+                userId: user.UserId,
+                username: user.Username,
+                email: user.Email
+            };
+
+            // Save the session to SQL Server before responding
+            req.session.save((saveError) => {
+
+                if (saveError) {
+                    console.error("Session save error:", saveError.message);
+
+                    return res.status(500).json({
+                        status: "error",
+                        message: "Unable to complete login."
+                    });
+                }
+
+                return res.status(200).json({
+                    status: "success",
+                    message: "Login successful.",
+                    user: {
+                        userId: user.UserId,
+                        username: user.Username,
+                        email: user.Email
+                    }
+                });
+            });
+        });
+
+    } catch (error) {
+
+        console.error("Login error:", error.message);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Unable to process login. Please try again."
+        });
+    }
+});
+
+// Check whether the current user is authenticated
+router.get("/me", (req, res) => {
+
+    if (!req.session.user) {
+
+        return res.status(401).json({
+            status: "error",
+            message: "You are not authenticated."
+        });
+
+    }
+
+    return res.status(200).json({
+        status: "success",
+        user: {
+            userId: req.session.user.userId,
+            username: req.session.user.username,
+            email: req.session.user.email
+        }
+    });
+
+});
+
+module.exports = router;

@@ -61,3 +61,30 @@
 .service-detail li::marker {
     color: var(--accent-color);
 }
+
+/* ==========================
+   EXPANDABLE SERVICE DETAILS
+========================== */
+
+.service-extra {
+    margin-top: var(--spacing-md);
+}
+
+.service-extra[hidden] {
+    display: none;
+}
+
+.service-toggle {
+    margin-top: var(--spacing-md);
+    background: var(--accent-color);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.service-toggle:hover {
+    background: var(--accent-hover);
+}

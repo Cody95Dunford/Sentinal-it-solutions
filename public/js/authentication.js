@@ -141,7 +141,7 @@ if (loginForm) {
     const feedback = document.getElementById("loginFeedback");
 
 
-    loginForm.addEventListener("submit", (event) => {
+    loginForm.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
@@ -182,23 +182,61 @@ if (loginForm) {
 
         }
 
-
         if (isValid) {
 
-            feedback.textContent =
-                "Input validation successful. Backend authentication has not been implemented yet.";
+            feedback.textContent = "Signing in...";
+
+            try {
+
+                const response = await fetch("/api/users/login", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    credentials: "same-origin",
+
+                    body: JSON.stringify({
+                        identifier: usernameValue,
+                        password: passwordValue
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    feedback.textContent =
+                        result.message || "Login failed. Please try again.";
+
+                    return;
+                }
+
+                feedback.textContent =
+                    "Welcome back, " + result.user.username + "!";
+
+                loginForm.reset();
+
+            } catch (error) {
+
+                console.error("Login request failed:", error);
+
+                feedback.textContent =
+                    "Unable to connect to the server. Please try again.";
+
+            }
 
         } else {
 
-            feedback.textContent =
-                "Please correct the errors above.";
+    feedback.textContent =
+        "Please correct the errors above.";
 
-        }
+}
 
     });
 
 }
-
 
 // ==========================
 // REGISTRATION FORM VALIDATION
@@ -214,9 +252,9 @@ if (registerForm) {
     const confirmPassword = document.getElementById("confirmPassword");
 
     const feedback = document.getElementById("registerFeedback");
+    const submitButton = registerForm.querySelector(".auth-submit");
 
-
-    registerForm.addEventListener("submit", (event) => {
+    registerForm.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
@@ -227,16 +265,12 @@ if (registerForm) {
         const passwordValue = password.value;
         const confirmValue = confirmPassword.value;
 
-
         const errors = {
-
             username: document.getElementById("registerUsernameError"),
             email: document.getElementById("registerEmailError"),
             password: document.getElementById("registerPasswordError"),
             confirm: document.getElementById("confirmPasswordError")
-
         };
-
 
         // Clear previous errors
         Object.values(errors).forEach(error => {
@@ -249,7 +283,6 @@ if (registerForm) {
 
         feedback.textContent = "";
 
-
         // Validate username
         if (!/^[A-Za-z0-9_]{3,50}$/.test(usernameValue)) {
 
@@ -257,36 +290,31 @@ if (registerForm) {
                 "Username must be 3-50 characters and contain only letters, numbers, or underscores.";
 
             username.setAttribute("aria-invalid", "true");
-
             isValid = false;
-
         }
 
-
         // Validate email
-        if (emailValue.length === 0 || !email.validity.valid) {
+        if (
+            emailValue.length === 0 ||
+            emailValue.length > 255 ||
+            !email.validity.valid
+        ) {
 
             errors.email.textContent =
                 "Please enter a valid email address.";
 
             email.setAttribute("aria-invalid", "true");
-
             isValid = false;
-
         }
-
 
         // Validate password requirements
         const passwordResults = {
-
-            length: passwordValue.length >= 12,
+            length: passwordValue.length >= 12 && passwordValue.length <= 128,
             upper: /[A-Z]/.test(passwordValue),
             lower: /[a-z]/.test(passwordValue),
             number: /[0-9]/.test(passwordValue),
             special: /[^A-Za-z0-9]/.test(passwordValue)
-
         };
-
 
         const passwordValid =
             Object.values(passwordResults).every(Boolean);
@@ -294,14 +322,11 @@ if (registerForm) {
         if (!passwordValid) {
 
             errors.password.textContent =
-                "Your password does not meet all the requirements.";
+                "Password must be 12-128 characters and include uppercase, lowercase, number, and special characters.";
 
             password.setAttribute("aria-invalid", "true");
-
             isValid = false;
-
         }
-
 
         // Validate password confirmation
         if (
@@ -313,22 +338,66 @@ if (registerForm) {
                 "Passwords do not match.";
 
             confirmPassword.setAttribute("aria-invalid", "true");
-
             isValid = false;
-
         }
 
-
-        // Final result
-        if (isValid) {
-
-            feedback.textContent =
-                "Registration input validation successful. Account creation will be implemented with the backend.";
-
-        } else {
+        // Stop if validation fails
+        if (!isValid) {
 
             feedback.textContent =
                 "Please correct the errors above.";
+
+            return;
+        }
+
+        // Send registration request to backend
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating Account...";
+        feedback.textContent = "Creating your account...";
+
+        try {
+
+            const response = await fetch("/api/users/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: usernameValue,
+                    email: emailValue,
+                    password: passwordValue
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+
+                feedback.textContent =
+                    result.message || "Unable to create account.";
+
+                return;
+            }
+
+            feedback.textContent =
+                "Account created successfully! You can now sign in.";
+
+            registerForm.reset();
+
+            // Refresh password strength indicator
+            password.dispatchEvent(new Event("input"));
+
+        } catch (error) {
+
+            console.error("Registration request failed:", error);
+
+            feedback.textContent =
+                "Unable to connect to the server. Please try again.";
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Account";
 
         }
 
@@ -337,3 +406,4 @@ if (registerForm) {
 }
 
 console.log("Sentinel IT Solutions authentication scripts loaded.");
+

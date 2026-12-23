@@ -350,6 +350,63 @@ a {
     margin-bottom: 25px;
 }
 
+/* ==========================
+   API DEMONSTRATION
+========================== */
+
+.api-demo {
+    padding: var(--spacing-xl) 0;
+}
+
+.api-demo button {
+    background: var(--accent-color);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+
+.api-demo button:hover {
+    background: var(--accent-hover);
+}
+
+#apiResult {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--secondary-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+#apiResult h3 {
+    color: var(--text-primary);
+}
+
+#apiResult p {
+    color: var(--text-secondary);
+}
+
+/* Disabled API button */
+.api-demo button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==========================
+   API POST RESULTS
+========================== */
+
+#apiResult h4 {
+    color: var(--accent-color);
+    margin-bottom: var(--spacing-sm);
+}
+
+#apiResult div div {
+    padding: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    border-bottom: 1px solid var(--border-color);
+}
 
 /* ==========================
    FOOTER
