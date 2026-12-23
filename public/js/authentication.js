@@ -405,5 +405,77 @@ if (registerForm) {
 
 }
 
+// ==========================
+// AUTHENTICATION NAVIGATION
+// ==========================
+
+const authNavLink = document.getElementById("authNavLink");
+
+async function updateAuthenticationNavigation() {
+
+    if (!authNavLink) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/api/users/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+
+            authNavLink.textContent = "Login";
+            authNavLink.href = "login.html";
+
+            return;
+        }
+
+        const result = await response.json();
+
+        authNavLink.textContent = "Logout";
+        authNavLink.href = "#";
+
+        authNavLink.addEventListener("click", async (event) => {
+
+            event.preventDefault();
+
+            try {
+
+                const logoutResponse = await fetch("/api/users/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+
+                if (!logoutResponse.ok) {
+                    throw new Error("Logout request failed.");
+                }
+
+                window.location.href = "login.html";
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                alert("Unable to log out. Please try again.");
+
+            }
+
+        }, { once: true });
+
+    } catch (error) {
+
+        console.error("Authentication status check failed:", error);
+
+        authNavLink.textContent = "Login";
+        authNavLink.href = "login.html";
+
+    }
+
+}
+
+// Check authentication status when the page loads
+updateAuthenticationNavigation();
+
 console.log("Sentinel IT Solutions authentication scripts loaded.");
 

@@ -271,4 +271,37 @@ router.get("/me", (req, res) => {
 
 });
 
+// Log out the current user
+router.post("/logout", (req, res) => {
+
+    req.session.destroy((error) => {
+
+        if (error) {
+
+            console.error("Session destruction error:", error.message);
+
+            return res.status(500).json({
+                status: "error",
+                message: "Unable to log out."
+            });
+
+        }
+
+        // Clear the browser's session cookie
+        res.clearCookie("sentinel.sid", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            status: "success",
+            message: "You have successfully logged out."
+        });
+
+    });
+
+});
+
 module.exports = router;
