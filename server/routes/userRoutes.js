@@ -6,7 +6,8 @@ const argon2 = require("argon2");
 const { sql, connectToDatabase } = require("../config/database");
 const router = express.Router();
 const {
-    requireAuthentication
+    requireAuthentication,
+    requireAdmin
 } = require("../middleware/authMiddleware");
 
 // POST /api/users/register
@@ -361,6 +362,48 @@ router.get("/profile", requireAuthentication, async (req, res) => {
 
     }
 
+});
+
+// Administrator-only test endpoint
+router.get("/admin-test", requireAdmin, (req, res) => {
+
+    return res.status(200).json({
+        status: "success",
+        message: "Administrator access granted."
+    });
+
+});
+
+// Get all users (administrator only)
+router.get("/admin/users", requireAdmin, async (req, res) => {
+    try {
+        const pool = await connectToDatabase();
+
+        const result = await pool.request().query(`
+            SELECT
+                UserId,
+                Username,
+                Email,
+                Role,
+                CreatedAt,
+                IsActive
+            FROM dbo.Users
+            ORDER BY CreatedAt DESC;
+        `);
+
+        return res.status(200).json({
+            status: "success",
+            users: result.recordset
+        });
+
+    } catch (error) {
+        console.error("Admin user list error:", error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Unable to retrieve users."
+        });
+    }
 });
 
 module.exports = router;
