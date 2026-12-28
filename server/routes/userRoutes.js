@@ -4,8 +4,10 @@
 const express = require("express");
 const argon2 = require("argon2");
 const { sql, connectToDatabase } = require("../config/database");
-
 const router = express.Router();
+const {
+    requireAuthentication
+} = require("../middleware/authMiddleware");
 
 // POST /api/users/register
 router.post("/register", async (req, res) => {
@@ -165,10 +167,10 @@ router.post("/login", async (req, res) => {
                     Username,
                     Email,
                     PasswordHash,
-                    IsActive
-                FROM Users
-                WHERE Username = @username
-                   OR Email = @email;
+                    IsActive,
+                    Role
+                FROM dbo.Users
+                WHERE Username = @username OR Email = @email;
             `);
 
         const user = result.recordset[0];
@@ -210,7 +212,8 @@ router.post("/login", async (req, res) => {
             req.session.user = {
                 userId: user.UserId,
                 username: user.Username,
-                email: user.Email
+                email: user.Email,
+                role: user.Role
             };
 
             // Save the session to SQL Server before responding
@@ -231,7 +234,8 @@ router.post("/login", async (req, res) => {
                     user: {
                         userId: user.UserId,
                         username: user.Username,
-                        email: user.Email
+                        email: user.Email,
+                        role: user.Role
                     }
                 });
             });
@@ -265,7 +269,8 @@ router.get("/me", (req, res) => {
         user: {
             userId: req.session.user.userId,
             username: req.session.user.username,
-            email: req.session.user.email
+            email: req.session.user.email,
+            role: req.session.user.role
         }
     });
 
@@ -301,6 +306,60 @@ router.post("/logout", (req, res) => {
         });
 
     });
+
+});
+
+// Protected endpoint: retrieve current user information
+router.get("/profile", requireAuthentication, async (req, res) => {
+
+    try {
+
+        const pool = await connectToDatabase();
+
+        const result = await pool.request()
+            .input("userId", sql.Int, req.session.user.userId)
+            .query(`
+                SELECT
+                    UserId,
+                    Username,
+                    Email,
+                    CreatedAt
+                FROM dbo.Users
+                WHERE UserId = @userId
+                  AND IsActive = 1;
+            `);
+
+        if (result.recordset.length === 0) {
+
+            return res.status(404).json({
+                status: "error",
+                message: "User account not found."
+            });
+
+        }
+
+        const user = result.recordset[0];
+
+        return res.status(200).json({
+            status: "success",
+            user: {
+                userId: user.UserId,
+                username: user.Username,
+                email: user.Email,
+                createdAt: user.CreatedAt
+            }
+        });
+
+    } catch (error) {
+
+        console.error("Profile retrieval error:", error.message);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Unable to retrieve user profile."
+        });
+
+    }
 
 });
 
