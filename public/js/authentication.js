@@ -1,4 +1,36 @@
+// ==========================
+// CSRF PROTECTION
+// ==========================
 
+async function getCsrfToken() {
+    const response = await fetch("/api/users/csrf-token", {
+        method: "GET",
+        credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to retrieve CSRF token.");
+    }
+
+    const result = await response.json();
+
+    return result.csrfToken;
+}
+
+// Send requests with a valid CSRF token
+async function csrfFetch(url, options = {}) {
+    const csrfToken = await getCsrfToken();
+
+    const headers = new Headers(options.headers || {});
+
+    headers.set("x-csrf-token", csrfToken);
+
+    return fetch(url, {
+        ...options,
+        headers,
+        credentials: "same-origin"
+    });
+}
 // ==========================
 // PASSWORD VISIBILITY TOGGLE
 // ==========================
@@ -188,7 +220,7 @@ if (loginForm) {
 
             try {
 
-                const response = await fetch("/api/users/login", {
+                const response = await csrfFetch("/api/users/login", {
                     method: "POST",
 
                     headers: {
@@ -357,7 +389,7 @@ if (registerForm) {
 
         try {
 
-            const response = await fetch("/api/users/register", {
+            const response = await csrfFetch("/api/users/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -442,7 +474,7 @@ async function updateAuthenticationNavigation() {
 
             try {
 
-                const logoutResponse = await fetch("/api/users/logout", {
+                const logoutResponse = await csrfFetch("/api/users/logout", {
                     method: "POST",
                     credentials: "same-origin"
                 });

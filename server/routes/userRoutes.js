@@ -6,10 +6,11 @@ const argon2 = require("argon2");
 const { sql, connectToDatabase } = require("../config/database");
 const {rateLimit} = require("express-rate-limit");
 const router = express.Router();
+const { csrfSync } = require("csrf-sync");
 const {
     requireAuthentication,
     requireAdmin
-} = require("../middleware/authMiddleware");
+} = require("../middleware/authmiddleware.js");
 
 // Protect login endpoint against brute-force attacks
 const loginLimiter = rateLimit({
@@ -23,8 +24,22 @@ const loginLimiter = rateLimit({
     }
 });
 
+// Configure CSRF protection
+const {
+    generateToken,
+    csrfSynchronisedProtection
+} = csrfSync();
+
+// Generate a CSRF token for the current session
+router.get("/csrf-token", (req, res) => {
+    return res.status(200).json({
+        status: "success",
+        csrfToken: generateToken(req)
+    });
+});
+
 // POST /api/users/register
-router.post("/register", async (req, res) => {
+router.post("/register", csrfSynchronisedProtection, async (req, res) => {
     try {
         // Extract submitted information
         const { username, email, password } = req.body;
@@ -131,7 +146,7 @@ router.post("/register", async (req, res) => {
 
 
 // POST /api/users/login
-router.post("/login", loginLimiter, async (req, res) => {
+router.post("/login", csrfSynchronisedProtection, loginLimiter,  async (req, res) => {
     try {
         const { identifier, password } = req.body;
 
@@ -291,7 +306,7 @@ router.get("/me", (req, res) => {
 });
 
 // Log out the current user
-router.post("/logout", (req, res) => {
+router.post("/logout", csrfSynchronisedProtection, (req, res) => {
 
     req.session.destroy((error) => {
 
