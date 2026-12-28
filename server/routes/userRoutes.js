@@ -4,11 +4,24 @@
 const express = require("express");
 const argon2 = require("argon2");
 const { sql, connectToDatabase } = require("../config/database");
+const {rateLimit} = require("express-rate-limit");
 const router = express.Router();
 const {
     requireAuthentication,
     requireAdmin
 } = require("../middleware/authMiddleware");
+
+// Protect login endpoint against brute-force attacks
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 5,                 // Maximum 5 attempts
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        status: "error",
+        message: "Too many login attempts. Please try again in 15 minutes."
+    }
+});
 
 // POST /api/users/register
 router.post("/register", async (req, res) => {
@@ -118,7 +131,7 @@ router.post("/register", async (req, res) => {
 
 
 // POST /api/users/login
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
     try {
         const { identifier, password } = req.body;
 
