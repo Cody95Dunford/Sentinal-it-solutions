@@ -374,25 +374,67 @@ router.get("/admin-test", requireAdmin, (req, res) => {
 
 });
 
-// Get all users (administrator only)
+// Get all users with pagination (administrator only)
 router.get("/admin/users", requireAdmin, async (req, res) => {
     try {
+        // Read pagination parameters
+        const page = Number.parseInt(req.query.page, 10) || 1;
+        const limit = Number.parseInt(req.query.limit, 10) || 10;
+
+        // Validate pagination parameters
+        if (
+            !Number.isInteger(page) ||
+            !Number.isInteger(limit) ||
+            page < 1 ||
+            limit < 1 ||
+            limit > 100
+        ) {
+            return res.status(400).json({
+                status: "error",
+                message: "Invalid pagination parameters."
+            });
+        }
+
+        // Calculate SQL offset
+        const offset = (page - 1) * limit;
+
         const pool = await connectToDatabase();
 
-        const result = await pool.request().query(`
-            SELECT
-                UserId,
-                Username,
-                Email,
-                Role,
-                CreatedAt,
-                IsActive
-            FROM dbo.Users
-            ORDER BY CreatedAt DESC;
+        // Get total number of users
+        const countResult = await pool.request().query(`
+            SELECT COUNT(*) AS totalUsers
+            FROM dbo.Users;
         `);
+
+        const totalUsers = countResult.recordset[0].totalUsers;
+        const totalPages = Math.ceil(totalUsers / limit);
+
+        // Retrieve requested page
+        const result = await pool.request()
+            .input("offset", sql.Int, offset)
+            .input("limit", sql.Int, limit)
+            .query(`
+                SELECT
+                    UserId,
+                    Username,
+                    Email,
+                    Role,
+                    CreatedAt,
+                    IsActive
+                FROM dbo.Users
+                ORDER BY CreatedAt DESC, UserId DESC
+                OFFSET @offset ROWS
+                FETCH NEXT @limit ROWS ONLY;
+            `);
 
         return res.status(200).json({
             status: "success",
+            pagination: {
+                currentPage: page,
+                usersPerPage: limit,
+                totalUsers,
+                totalPages
+            },
             users: result.recordset
         });
 
