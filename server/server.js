@@ -3,6 +3,7 @@
 const express = require("express");
 const path = require("path");
 const session = require("express-session");
+const helmet = require("helmet");
 
 // Load environment variables from server/.env
 require("dotenv").config({
@@ -17,6 +18,10 @@ const SqlServerSessionStore = require("./config/sessionStore");
 
 // Initialize Express
 const app = express();
+
+// HTTP security headers
+app.use(helmet());
+
 // Ensure the session secret is configured
 if (!process.env.SESSION_SECRET) {
     console.error("SESSION_SECRET is missing from the .env file.");
@@ -84,5 +89,34 @@ async function startServer() {
         process.exit(1);
     }
 }
+
+// ==========================
+// CENTRALIZED ERROR HANDLING
+// ==========================
+
+app.use((error, req, res, next) => {
+
+    // Handle CSRF validation failures
+    if (error.code === "EBADCSRFTOKEN") {
+        return res.status(403).json({
+            status: "error",
+            code: "CSRF_TOKEN_INVALID",
+            message: "Your security token is missing or invalid. Please refresh the page and try again."
+        });
+    }
+
+    // Avoid attempting to send another response
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    // Log unexpected server errors
+    console.error("Unhandled server error:", error);
+
+    return res.status(500).json({
+        status: "error",
+        message: "An unexpected server error occurred."
+    });
+});
 
 startServer();
