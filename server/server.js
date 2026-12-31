@@ -19,8 +19,70 @@ const SqlServerSessionStore = require("./config/sessionStore");
 // Initialize Express
 const app = express();
 
+// ==========================
+// CSP VIOLATION REPORTING
+// ==========================
+
+app.post(
+    "/api/csp-report",
+    express.json({
+        type: ["application/csp-report", "application/json"],
+        limit: "10kb"
+    }),
+    (req, res) => {
+
+        const report = req.body?.["csp-report"];
+
+        if (!report || typeof report !== "object") {
+            return res.status(400).json({
+                status: "error",
+                message: "Invalid CSP report."
+            });
+        }
+
+        console.warn("CSP Violation Detected:", {
+            documentUri: String(report["document-uri"] || "").slice(0, 500),
+            violatedDirective: String(report["violated-directive"] || "").slice(0, 200),
+            blockedUri: String(report["blocked-uri"] || "").slice(0, 500)
+        });
+
+        return res.sendStatus(204);
+    }
+);
+
 // HTTP security headers
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+
+                scriptSrc: ["'self'"],
+
+                styleSrc: ["'self'"],
+
+                imgSrc: ["'self'", "data:"],
+
+                fontSrc: ["'self'"],
+
+                connectSrc: [
+                    "'self'",
+                    "https://jsonplaceholder.typicode.com"
+                ],
+
+                objectSrc: ["'none'"],
+
+                frameAncestors: ["'none'"],
+
+                baseUri: ["'self'"],
+
+                formAction: ["'self'"],
+
+                reportUri: ["/api/csp-report"]
+            }
+        }
+    })
+);
 
 // Ensure the session secret is configured
 if (!process.env.SESSION_SECRET) {
